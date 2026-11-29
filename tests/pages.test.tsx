@@ -35,7 +35,7 @@ describe("api page", () => {
     expect(html).toContain("<table>");
     expect(html).toContain('rel="prev"');
     expect(html).toContain('rel="next"');
-    expect(html).toContain("https://bookchaowalit-techblog-frontend.vercel.app/api/mcp");
+    expect(html).toContain("https://techblog.bookchaowalit.com/api/mcp");
   });
   it("has no previous link on the first API", async () => {
     const html = renderToString(await ApiPage({ params: Promise.resolve({ id: API_CATALOG[0].id }) }));
@@ -81,7 +81,7 @@ describe("site files", () => {
 });
 
 describe("first request examples (2026-11-19 review)", () => {
-  const techblog = "https://bookchaowalit-techblog-frontend.vercel.app/api/mcp";
+  const techblog = "https://techblog.bookchaowalit.com/api/mcp";
   const deadPortfolio = "https://bookchaowalit-portfolio-frontend.vercel.app/api/mcp";
   it("home shows a request that runs: tools/list to an endpoint the probe confirmed, as the Playground sends it", () => {
     const html = renderToString(<HomePage />).replace(/&quot;/g, '"');

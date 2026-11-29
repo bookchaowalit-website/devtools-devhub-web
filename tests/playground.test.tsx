@@ -39,7 +39,7 @@ describe("playground", () => {
     choose(api, "techblog");
     choose(method, "Initialize");
     await submit();
-    expect(send).toHaveBeenCalledWith("https://bookchaowalit-techblog-frontend.vercel.app/api/mcp", expect.objectContaining({ method: "POST" }));
+    expect(send).toHaveBeenCalledWith("https://techblog.bookchaowalit.com/api/mcp", expect.objectContaining({ method: "POST" }));
     const body = JSON.parse((send.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
     expect(body.method).toBe("initialize");
     expect(status()).toBe("HTTP 200");
