@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
-// IBM Plex Sans for text, IBM Plex Mono for labels and code: the developer-portal identity, see DESIGN.md.
+// Archivo for headings, IBM Plex Sans for text, IBM Plex Mono for labels and code: the patch-bay identity, see DESIGN.md.
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], weight: ["600", "800"] });
+
 const plexSans = IBM_Plex_Sans({
   variable: "--font-plex-sans",
   subsets: ["latin"],
@@ -68,7 +70,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // The font variables sit on <html>: the Reader shell tokens live on :root and read them from there.
   return (
-    <html lang="en" className={`${plexSans.variable} ${plexMono.variable} ${notoSansThai.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${plexSans.variable} ${plexMono.variable} ${notoSansThai.variable}`}>
       <body>{children}</body>
     </html>
   );
