@@ -11,3 +11,18 @@ html, body { margin: 0; background: var(--rs-bg); }
 .dh-status { max-width: var(--rs-measure); margin: 0 0 12px; color: var(--rs-muted); font-size: 15px; line-height: 1.6; }
 @media (max-width: 640px) { .dh-send, .dh-send .rs-button { width: 100%; } }
 @media (forced-colors: active) { .dh-field select { border-color: CanvasText; } }
+
+/* Code blocks wrap long lines instead of cutting them off at the right edge (phones and desktop). The copy button copies the text as written. */
+.rs-code pre, .rs-code pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Home: on phones the order is intro, catalog, example. From 1024px the example sits beside the intro. */
+.dh-home { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); }
+.dh-home > * { min-width: 0; }
+.dh-home-example .rs-code pre { max-height: 320px; overflow: auto; }
+.dh-entry-cta { order: 5; margin: 4px 0 0; color: var(--rs-accent); font-size: 15px; font-weight: 600; }
+@media (min-width: 1024px) {
+  .dh-home { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "intro example" "catalog catalog"; column-gap: 48px; align-items: start; }
+  .dh-home-head { grid-area: intro; }
+  .dh-home-example { grid-area: example; }
+  .dh-catalog { grid-area: catalog; }
+}

@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArticleHeader, EmptyState, EntryList, Pager, Prose, ReaderHead, TableScroll, neighbours, plural } from "@/components/reader-shell";
+import { ArticleHeader, EmptyState, Pager, Prose, ReaderHead, TableScroll, Tags, neighbours, plural } from "@/components/reader-shell";
 import { DevhubFrame } from "@/components/devhub-frame";
-import { METHODS, type ApiEntry, exampleApi, exampleRequest, requestBody } from "@/lib/api-catalog";
+import { CopyCode } from "@/components/copy-code";
+import { EXAMPLE_API_ID, EXAMPLE_TOOLS_LIST_RESPONSE, METHODS, type ApiEntry, exampleApi, exampleRequest, requestBody } from "@/lib/api-catalog";
 
 export const PROTOCOL_METHODS = [
   { method: "initialize", detail: "Start a session. Returns the server's capabilities and protocol version." },
@@ -13,53 +14,68 @@ export function curlFor(url: string, body: unknown): string {
   return `curl -X POST ${url} \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(body, null, 2)}'`;
 }
 
+/** A code block with a Copy button. */
 function Code({ label, children }: { label: string; children: string }) {
-  return <pre tabIndex={0} aria-label={label}><code>{children}</code></pre>;
+  return <CopyCode label={label}>{children}</CopyCode>;
 }
 
-/** Home: what DevHub is, then the catalog as cards. */
+/** Home: what DevHub is, a first request with its example response, then the catalog as cards with a link text each. */
 export function CatalogView({ catalog }: { catalog: ApiEntry[] }) {
   const tools = catalog.reduce((sum, api) => sum + api.endpoints, 0);
   const first = exampleApi(catalog);
+  // The example response is copied from the Tech Blog source, so it is shown only for that endpoint.
+  const sample = first?.id === EXAMPLE_API_ID ? EXAMPLE_TOOLS_LIST_RESPONSE : undefined;
   return (
     <DevhubFrame current="catalog">
-      <ReaderHead
-        eyebrow="Developer portal"
-        title="MCP APIs across the Bookchaowalit portfolio"
-        lede={`${plural(catalog.length, "service")} with ${plural(tools, "documented tool")}. Read each contract here, then call it from the Playground.`}
-      >
-        <Link className="rs-button" href="/playground">Open the Playground</Link>
-        <Link className="rs-plain" href="/docs">Read the quick start</Link>
-      </ReaderHead>
+      <div className="dh-home">
+        <div className="dh-home-head">
+          <ReaderHead
+            eyebrow="Developer portal"
+            title="MCP APIs across the Bookchaowalit portfolio"
+            lede={`${plural(catalog.length, "service")} with ${plural(tools, "documented tool")}. Read each contract here, then call it from the Playground.`}
+          >
+            <Link className="rs-button" href="/playground">Open the Playground</Link>
+            <Link className="rs-plain" href="/docs">Read the quick start</Link>
+          </ReaderHead>
+        </div>
 
-      <section className="dh-catalog" aria-labelledby="catalog-title">
-        <div className="rs-section-head"><h2 id="catalog-title">Catalog</h2></div>
-        {catalog.length === 0 ? (
-          <EmptyState title="No APIs in the catalog yet" headingLevel={3}>Add an entry to src/lib/api-catalog.ts to list a service here.</EmptyState>
-        ) : (
-          <EntryList
-            layout="cards"
-            headingLevel={3}
-            entries={catalog.map((api) => ({
-              href: `/apis/${api.id}`,
-              title: api.name,
-              summary: api.description,
-              meta: [api.category, plural(api.endpoints, "tool")],
-              tags: api.features.slice(0, 2),
-            }))}
-          />
-        )}
-      </section>
-
-      {first ? (
-        <section aria-labelledby="wire-title">
-          <div className="rs-section-head"><h2 id="wire-title">A first request</h2></div>
-          <Prose>
-            <p>Every service speaks JSON-RPC 2.0 over one <code>POST /api/mcp</code> route. This asks the {first.name} for its tools, exactly as the Playground sends it when you choose {first.name} and {METHODS[0].name}:</p>
-            <Code label={`Example request to the ${first.name}`}>{curlFor(first.url, requestBody(METHODS[0]))}</Code>
-          </Prose>
+        <section className="dh-catalog" aria-labelledby="catalog-title">
+          <div className="rs-section-head"><h2 id="catalog-title">Catalog</h2></div>
+          {catalog.length === 0 ? (
+            <EmptyState title="No APIs in the catalog yet" headingLevel={3}>Add an entry to src/lib/api-catalog.ts to list a service here.</EmptyState>
+          ) : (
+            <ul className="rs-list" role="list" data-layout="cards">
+              {catalog.map((api) => (
+                <li key={api.id}>
+                  <article className="rs-entry">
+                    <h3><a className="rs-entry-link" href={`/apis/${api.id}`}>{api.name}</a></h3>
+                    <p className="rs-entry-meta">{[api.category, plural(api.endpoints, "tool")].join(" · ")}</p>
+                    <p className="rs-entry-summary">{api.description}</p>
+                    <Tags tags={api.features.slice(0, 2)} />
+                    <p className="dh-entry-cta">View tools</p>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
-      ) : null}
+
+        {first ? (
+          <section className="dh-home-example" aria-labelledby="wire-title">
+            <div className="rs-section-head"><h2 id="wire-title">A first request</h2></div>
+            <Prose>
+              <p>Every service speaks JSON-RPC 2.0 over one <code>POST /api/mcp</code> route. This asks the {first.name} for its tools, exactly as the Playground sends it when you choose {first.name} and {METHODS[0].name}:</p>
+              <Code label={`Example request to the ${first.name}`}>{curlFor(first.url, requestBody(METHODS[0]))}</Code>
+              {sample ? (
+                <>
+                  <p>Example response (copied from the Tech Blog source; a live reply can differ):</p>
+                  <Code label="Example response">{JSON.stringify(sample, null, 2)}</Code>
+                </>
+              ) : null}
+            </Prose>
+          </section>
+        ) : null}
+      </div>
     </DevhubFrame>
   );
 }
@@ -123,7 +139,8 @@ export function DocsView({ catalog }: { catalog: ApiEntry[] }) {
           </TableScroll>
           <h2>Response format</h2>
           <p>Responses follow JSON-RPC 2.0: the same <code>id</code>, and either a <code>result</code> or an <code>error</code>.</p>
-          <Code label="Example response">{`{\n  "jsonrpc": "2.0",\n  "id": 1,\n  "result": {\n    "tools": [\n      {\n        "name": "get_projects",\n        "description": "Get all projects",\n        "inputSchema": { "type": "object", "properties": {} }\n      }\n    ]\n  }\n}`}</Code>
+          <p>Example response to the cURL request above (copied from the Tech Blog source; a live reply can differ):</p>
+          <Code label="Example response">{JSON.stringify(EXAMPLE_TOOLS_LIST_RESPONSE, null, 2)}</Code>
           <h2>Try it</h2>
           <p>The <Link href="/playground">Playground</Link> sends these requests from your browser and shows the raw response.</p>
         </Prose>

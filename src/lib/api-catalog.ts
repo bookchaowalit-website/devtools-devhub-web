@@ -143,3 +143,50 @@ export const EXAMPLE_API_ID = "techblog";
 export function exampleApi(catalog: ApiEntry[]): ApiEntry | undefined {
   return catalog.find((entry) => entry.id === EXAMPLE_API_ID) ?? catalog[0];
 }
+
+/**
+ * The example response to the first request on the home page (tools/list to the Tech Blog endpoint).
+ * Copied from the Tech Blog route source (content-techblog-web, src/app/api/mcp/route.ts: the TOOLS list
+ * and the success() envelope). It is not fetched live, so the pages label it as an example.
+ */
+export const EXAMPLE_TOOLS_LIST_RESPONSE = {
+  jsonrpc: "2.0",
+  id: 1,
+  result: {
+    tools: [
+      {
+        name: "get_tech_posts",
+        description: "List published article metadata, newest first, with an optional exact tag filter.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            tag: { type: "string", maxLength: 100 },
+            limit: { type: "integer", minimum: 1, maximum: 50, default: 10 },
+          },
+        },
+      },
+      {
+        name: "search_tech_content",
+        description: "Search published articles using the same words and fields as the Articles page.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            query: { type: "string", minLength: 1, maxLength: 100 },
+          },
+          required: ["query"],
+        },
+      },
+      {
+        name: "get_tech_post",
+        description: "Read one published article by slug. The body is returned as MDX source text.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            slug: { type: "string", pattern: "^[a-z0-9-]{1,100}$" },
+          },
+          required: ["slug"],
+        },
+      },
+    ],
+  },
+};
