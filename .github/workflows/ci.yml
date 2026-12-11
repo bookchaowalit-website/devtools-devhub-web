@@ -28,6 +28,6 @@ jobs:
     uses: bookchaowalit/platform-ci-workflows/.github/workflows/security.yml@493a7f5c322219e61245cf17f1fa34de2c35a22b # v1.6.6
 
   design-floor:
-    uses: bookchaowalit/platform-ci-workflows/.github/workflows/design-floor.yml@df695c12bdc6822587877d5fe55d3af31d5f66db # v1.5.11
+    uses: bookchaowalit/platform-ci-workflows/.github/workflows/design-floor.yml@44f839d54c30b968234e0b030a9da414662d3dbe # v1.7.0
     with:
       build-command: npm run build
