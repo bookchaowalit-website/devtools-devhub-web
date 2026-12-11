@@ -26,3 +26,68 @@ html, body { margin: 0; background: var(--rs-bg); }
   .dh-home-example { grid-area: example; }
   .dh-catalog { grid-area: catalog; }
 }
+
+/*
+ * Identity (2026-12-11): a developer portal at night. Dark navy with a dot grid, IBM Plex Sans for text and
+ * IBM Plex Mono for labels and code, mint for actions, sky blue for links. One theme on purpose (dark in both
+ * colour schemes); the Reader shell tokens are overridden here and app/reader-shell.css stays byte-identical.
+ * Contrast (WCAG formula): --rs-fg on --rs-bg 15.7, on --rs-surface 14.3, on --rs-code-bg 16.4;
+ * --rs-muted on --rs-bg 7.7, on --rs-surface 7.1, on --rs-code-bg 8.1; --rs-accent on --rs-bg 10.3, on --rs-surface 9.4;
+ * --rs-on-button on --rs-button 12.5; --rs-tag-fg on --rs-tag-bg 8.5; --dh-mint on --rs-bg 12.5, on --rs-surface 11.5;
+ * --rs-field-line (control edges) on --rs-bg 3.7, on --rs-surface 3.4; the dot grid is 1.4 (decorative).
+ */
+:root {
+  --rs-bg: #0b1324; --rs-surface: #111c33; --rs-fg: #e7ecf6; --rs-muted: #9aa8c2; --rs-line: #24324f; --rs-field-line: #5d6f94;
+  --rs-hover: rgb(147 197 253 / 10%); --rs-accent: #93c5fd; --rs-button: #5eead4; --rs-button-hover: #99f6e4; --rs-on-button: #0b1324;
+  --rs-focus: #5eead4; --rs-tag-bg: #1a2a4a; --rs-tag-fg: #b9c8e6; --rs-code-bg: #070d1a; --rs-code-fg: #e7ecf6; --rs-quote: #5eead4;
+  --dh-mint: #5eead4; --dh-dot: #22304d;
+  --rs-font: var(--font-plex-sans, "IBM Plex Sans"), var(--font-sans-thai, "Noto Sans Thai"), system-ui, sans-serif;
+  --rs-mono: var(--font-plex-mono, "IBM Plex Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+/* Dot grid behind every page, like an engineer's notebook; solid surfaces sit on top of it. */
+.rs { background-color: var(--rs-bg); background-image: radial-gradient(var(--dh-dot) 1.2px, transparent 1.6px); background-size: 22px 22px; }
+.rs-top { background: color-mix(in srgb, var(--rs-bg) 90%, transparent); border-bottom: 1px solid var(--rs-line); }
+.rs-brand { font-family: var(--rs-mono); font-weight: 600; letter-spacing: -.01em; }
+.rs-brand::before { content: ">_"; margin-right: -2px; color: var(--dh-mint); font-family: var(--rs-mono); font-weight: 600; }
+.rs-brand small { font-family: var(--rs-font); }
+.rs-nav a { font-family: var(--rs-mono); font-size: 15px; }
+.rs-nav a[aria-current="page"] { color: var(--rs-fg); box-shadow: inset 0 -2px 0 var(--dh-mint); border-radius: 6px; }
+.rs-eyebrow { font-family: var(--rs-mono); font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--dh-mint); }
+.rs-head h1, .rs-article-head h1 { font-weight: 600; letter-spacing: -.02em; }
+.rs-section-head h2 { font-family: var(--rs-mono); font-size: 20px; font-weight: 600; letter-spacing: 0; }
+.rs-section-head h2::before { content: "# "; color: var(--rs-muted); }
+
+/* Buttons: square-cornered keys rather than pills. */
+.rs-button, .rs-plain, .rs-copy, .rs-back, .rs-chip { border-radius: 8px; }
+.rs-button { font-family: var(--rs-mono); font-weight: 600; }
+.rs-plain { font-family: var(--rs-mono); }
+.rs-plain:hover, .rs-back:hover, .rs-copy:hover { background: var(--rs-hover); }
+
+/* Catalog cards: service panels with a mint port on the top edge and a mono meta line. */
+.rs-list[data-layout="cards"] .rs-entry { border: 1px solid var(--rs-line); border-top: 3px solid var(--dh-mint); border-radius: 10px; background: var(--rs-surface); }
+.rs-list[data-layout="cards"] .rs-entry:hover { border-color: var(--rs-field-line); border-top-color: var(--dh-mint); background: color-mix(in srgb, var(--rs-surface) 88%, var(--rs-accent)); }
+.rs-entry-meta { font-family: var(--rs-mono); font-size: 14px; }
+.rs-tag { border-radius: 6px; font-family: var(--rs-mono); font-size: 13px; }
+.dh-entry-cta { font-family: var(--rs-mono); color: var(--dh-mint); }
+.dh-entry-cta::after { content: " →"; }
+
+/* Code: terminal panels. */
+.rs-prose pre { border-color: var(--rs-line); border-radius: 10px; background: var(--rs-code-bg); }
+.rs-prose :not(pre) > code { border: 1px solid var(--rs-line); }
+.rs-empty, .rs-pager a { border-radius: 10px; }
+
+/*
+ * Signature: the Playground form is a command palette. A prompt line with a ⌘K / Ctrl K hint (the shortcut
+ * focuses the API field, see components/playground.tsx), then the fields and Send as one dark panel.
+ */
+.dh-form { position: relative; max-width: 820px; padding: 56px 16px 16px; border: 1px solid var(--rs-field-line); border-radius: 14px; background: var(--rs-code-bg); box-shadow: 0 0 0 4px color-mix(in srgb, var(--dh-mint) 14%, transparent), 0 18px 40px rgb(0 0 0 / 35%); }
+.dh-palette-bar { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 16px; border-bottom: 1px solid var(--rs-line); color: var(--rs-muted); font-family: var(--rs-mono); font-size: 14px; }
+.dh-palette-bar > span:first-child::before { content: "> "; color: var(--dh-mint); }
+.dh-palette-bar kbd { display: inline-flex; align-items: center; min-height: 26px; padding: 0 8px; border: 1px solid var(--rs-field-line); border-bottom-width: 2px; border-radius: 6px; background: var(--rs-surface); color: var(--rs-fg); font-family: var(--rs-mono); font-size: 13px; }
+.dh-field { font-family: var(--rs-mono); font-weight: 500; color: var(--rs-muted); }
+.dh-field select { border-radius: 8px; background: var(--rs-surface); font-family: var(--rs-mono); }
+@media (max-width: 640px), (pointer: coarse) { .dh-palette-keys { display: none; } }
+.dh-palette-keys { display: inline-flex; gap: 6px; align-items: center; }
+@media (forced-colors: active) { .dh-form, .rs-list[data-layout="cards"] .rs-entry { border: 1px solid CanvasText; } }

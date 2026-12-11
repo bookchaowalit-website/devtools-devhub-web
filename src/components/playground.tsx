@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Prose, ReaderHead } from "@/components/reader-shell";
 import { DevhubFrame } from "@/components/devhub-frame";
 import { curlFor } from "@/components/devhub-views";
@@ -22,6 +22,18 @@ export function Playground({ catalog, send = fetch }: { catalog: ApiEntry[]; sen
   // Each send, and each change of API or method, takes a new number; only the latest request may set the result.
   const requestSeq = useRef(0);
   const reset = () => { requestSeq.current += 1; setResult({ state: "idle" }); };
+  // Command-palette shortcut: Cmd+K (Mac) or Ctrl+K jumps to the API field.
+  const apiField = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && apiField.current) {
+        event.preventDefault();
+        apiField.current.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const run = async () => {
     if (!api) return;
@@ -58,9 +70,10 @@ export function Playground({ catalog, send = fetch }: { catalog: ApiEntry[]; sen
       {api ? (
         <>
           <form className="dh-form" onSubmit={(event) => { event.preventDefault(); void run(); }}>
+            <p className="dh-palette-bar" aria-hidden="true"><span>POST /api/mcp</span><span className="dh-palette-keys"><kbd>⌘K</kbd><kbd>Ctrl K</kbd></span></p>
             <label className="dh-field">
               <span>API</span>
-              <select value={api.id} onChange={(event) => { setApiId(event.target.value); reset(); }}>
+              <select ref={apiField} aria-keyshortcuts="Meta+K Control+K" value={api.id} onChange={(event) => { setApiId(event.target.value); reset(); }}>
                 {catalog.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
