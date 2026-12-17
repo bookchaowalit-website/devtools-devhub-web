@@ -93,8 +93,10 @@ DevHub against all 5 live endpoints.
   `get_contact`, `get_about` as the Portfolio API's tools; the real
   handlers in `bookchaowalit-portfolio-frontend` are named
   `get_blog_posts`, `get_github_repos`, `get_contact_info` (no `get_about`
-  tool exists at all). Documentation drift, not fixed in this pass —
-  flagged for whoever owns keeping the two in sync.
+  tool exists at all). Fixed since: the detail page is now
+  `src/app/apis/[id]/page.tsx`, which reads `API_CATALOG`
+  (`src/lib/api-catalog.ts`), and the catalog lists the Portfolio tools
+  under their real names. No page keeps its own endpoint list.
 - Metadata (`layout.tsx`) was fully generic — `"Devhub by Bookchaowalit -
   A modern web application built with Next.js"` — despite real,
   describable functionality underneath. Fixed to describe the actual
