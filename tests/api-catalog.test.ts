@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import {
   API_CATALOG,
+  EXAMPLE_TOOLS_LIST_RESPONSE,
   allUrlsHttps,
   catalogIds,
   exampleRequest,
@@ -18,6 +19,33 @@ describe("devhub api catalog", () => {
   it("keeps only https MCP endpoints", () => {
     assert.equal(allUrlsHttps(), true);
     assert.ok(API_CATALOG.every((entry) => entry.endpoints > 0));
+  });
+});
+
+// The tool names each API documents, in catalog order. A change to a catalog entry must change this list too.
+const EXPECTED_TOOLS: Record<string, string[]> = {
+  portfolio: ["get_projects", "get_skills", "get_blog_posts", "get_blog_post", "get_github_repos", "get_contact_info"],
+  techblog: ["get_tech_posts", "search_tech_content", "get_tech_post"],
+  artblog: ["get_art_posts", "search_art_content", "get_art_post"],
+  techspace: ["roll_dice", "list_stacks", "get_stack", "search_stacks", "site_summary", "page_summary", "render_stack_markdown"],
+  mcp: ["servers/list", "tools/list", "<server-id>_<tool-name>"],
+};
+
+describe("tool names per API", () => {
+  it("has an expected tool list for every catalog id, and no others", () => {
+    assert.deepEqual(catalogIds().sort(), Object.keys(EXPECTED_TOOLS).sort());
+  });
+
+  for (const [id, expected] of Object.entries(EXPECTED_TOOLS)) {
+    it(`lists the expected tools for ${id}`, () => {
+      const api = API_CATALOG.find(entry => entry.id === id);
+      assert.ok(api, `missing ${id}`);
+      assert.deepEqual(api.tools.map(tool => tool.name), expected);
+    });
+  }
+
+  it("matches the Tech Blog example response copied from its handler", () => {
+    assert.deepEqual(EXAMPLE_TOOLS_LIST_RESPONSE.result.tools.map(tool => tool.name), EXPECTED_TOOLS.techblog);
   });
 });
 
