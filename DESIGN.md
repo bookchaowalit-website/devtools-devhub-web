@@ -1,5 +1,39 @@
 # DevHub design
 
+## Identity (2026-12-11): a developer portal at night
+
+**In one line:** dark navy with a dot grid, IBM Plex type, mint keys and a command-palette Playground.
+
+- **Fonts:** IBM Plex Sans (text, 400–700) and IBM Plex Mono (brand, nav, eyebrows, section heads, tags, buttons, code),
+  from next/font/google in `src/app/layout.tsx`; the self-hosted Noto Sans Thai stays as the Thai fallback.
+- **Light and dark**, following the visitor's colour scheme as before. Tokens in `src/app/globals.css` override the
+  Reader shell; `src/app/reader-shell.css` stays byte-identical. The table is the dark scheme (the navy night portal).
+  The light scheme is the same portal on pale paper: page #f4f6fb, surface #ffffff, code #eaeef7, text #0b1324 (17.1 on
+  page), muted #4a5873 (6.6), links #1d4ed8 (6.2), control edges #6b7a99 (4.0), tags #2b3a5c on #e0e7f4 (9.1), dot grid
+  #d3dbea; mint as text, focus ring and key edge is darkened to teal #0f766e (5.1 on page, 4.7 on code); the mint keys
+  with navy text (12.5) are the same in both.
+
+| Role | Value | Contrast |
+|---|---|---|
+| page `--rs-bg` | #0b1324 | — |
+| surface `--rs-surface` (cards, fields) | #111c33 | — |
+| code panels `--rs-code-bg` | #070d1a | — |
+| text `--rs-fg` | #e7ecf6 | 15.7 on page, 14.3 on surface, 16.4 on code |
+| muted `--rs-muted` | #9aa8c2 | 7.7 on page, 7.1 on surface, 8.1 on code |
+| links `--rs-accent` | #93c5fd | 10.3 on page, 9.4 on surface |
+| mint keys `--rs-button`, `--dh-mint` | #5eead4 | navy text on it 12.5; as text 12.5 on page, 11.5 on surface |
+| tag text on tag | #b9c8e6 on #1a2a4a | 8.5 |
+| control edges `--rs-field-line` | #5d6f94 | 3.7 on page, 3.4 on surface (UI needs 3:1) |
+| focus ring | #5eead4, 3px | 12.5 on page |
+| dot grid | #22304d | 1.4 (decorative) |
+
+- **Signature:** the Playground form is a command palette: one panel with a `> POST /api/mcp` prompt line
+  (the real path of the chosen API). It is looks only: no keyboard shortcut is added. Elsewhere: a `>_` brand mark,
+  `#` section heads in mono, catalog cards as service panels with a mint top edge, 8px-cornered keys instead of pills.
+- Kept: routes, text, catalog data, behaviour (the top bar still stops being sticky on phones); 44px targets, 3px focus rings, reduced motion and forced colors from the shell.
+
+## Earlier notes
+
 **2026-11-19: moved onto the shared Reader shell** (see `READER.md`; `src/app/reader-shell.css`,
 `src/components/reader-shell.tsx` and `tests/reader-shell.test.tsx` are byte-identical copies from content-techblog-web).
 Every page (home catalog, API pages, docs, playground, 404) uses the same tokens, top bar and footer; the old
