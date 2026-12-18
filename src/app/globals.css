@@ -28,21 +28,33 @@ html, body { margin: 0; background: var(--rs-bg); }
 }
 
 /*
- * Identity round 1 (2026-12-11, its tokens are overridden by round 2 at the end of this file): a developer portal at night. Dark navy with a dot grid, IBM Plex Sans for text and
- * IBM Plex Mono for labels and code, mint for actions, sky blue for links. The Reader shell tokens are overridden
- * here and app/reader-shell.css stays byte-identical; the light and dark palettes in use are the round 2 ones below.
- * Contrast (WCAG formula): --rs-fg on --rs-bg 15.7, on --rs-surface 14.3, on --rs-code-bg 16.4;
+ * Identity (2026-12-11): a developer portal at night. Dark navy with a dot grid, IBM Plex Sans for text and
+ * IBM Plex Mono for labels and code, mint for actions, sky blue for links. It follows the visitor's colour scheme
+ * as before: the navy palette under prefers-color-scheme: dark, the same portal on pale blue-grey paper in light.
+ * The Reader shell tokens are overridden here and app/reader-shell.css stays byte-identical.
+ * Contrast, dark (WCAG formula): --rs-fg on --rs-bg 15.7, on --rs-surface 14.3, on --rs-code-bg 16.4;
  * --rs-muted on --rs-bg 7.7, on --rs-surface 7.1, on --rs-code-bg 8.1; --rs-accent on --rs-bg 10.3, on --rs-surface 9.4;
  * --rs-on-button on --rs-button 12.5; --rs-tag-fg on --rs-tag-bg 8.5; --dh-mint on --rs-bg 12.5, on --rs-surface 11.5;
  * --rs-field-line (control edges) on --rs-bg 3.7, on --rs-surface 3.4; the dot grid is 1.4 (decorative).
+ * Contrast, light: --rs-fg on --rs-bg 17.1, on --rs-surface 18.5, on --rs-code-bg 16.0; --rs-muted 6.6, 7.2, 6.2;
+ * --rs-accent 6.2, 6.7, 5.8; --dh-mint (teal as text, focus ring and key edge) 5.1, 5.5, 4.7; --rs-on-button on
+ * --rs-button 12.5; --rs-tag-fg on --rs-tag-bg 9.1; --rs-field-line 4.0 on --rs-bg, 4.3 on --rs-surface; dot grid 1.3.
  */
 :root {
-  --rs-bg: #0b1324; --rs-surface: #111c33; --rs-fg: #e7ecf6; --rs-muted: #9aa8c2; --rs-line: #24324f; --rs-field-line: #5d6f94;
-  --rs-hover: rgb(147 197 253 / 10%); --rs-accent: #93c5fd; --rs-button: #5eead4; --rs-button-hover: #99f6e4; --rs-on-button: #0b1324;
-  --rs-focus: #5eead4; --rs-tag-bg: #1a2a4a; --rs-tag-fg: #b9c8e6; --rs-code-bg: #070d1a; --rs-code-fg: #e7ecf6; --rs-quote: #5eead4;
-  --dh-mint: #5eead4; --dh-dot: #22304d;
+  --rs-bg: #f4f6fb; --rs-surface: #ffffff; --rs-fg: #0b1324; --rs-muted: #4a5873; --rs-line: #d3dbea; --rs-field-line: #6b7a99;
+  --rs-hover: rgb(29 78 216 / 7%); --rs-accent: #1d4ed8; --rs-button: #5eead4; --rs-button-hover: #99f6e4; --rs-on-button: #0b1324;
+  --rs-focus: #0f766e; --rs-tag-bg: #e0e7f4; --rs-tag-fg: #2b3a5c; --rs-code-bg: #eaeef7; --rs-code-fg: #0b1324; --rs-quote: #0f766e;
+  --dh-mint: #0f766e; --dh-dot: #d3dbea; --dh-key-edge: #0f766e; --dh-form-shadow: 0 0 0 4px rgb(15 118 110 / 12%), 0 12px 28px rgb(11 19 36 / 12%);
   --rs-font: var(--font-plex-sans, "IBM Plex Sans"), var(--font-sans-thai, "Noto Sans Thai"), system-ui, sans-serif;
   --rs-mono: var(--font-plex-mono, "IBM Plex Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --rs-bg: #0b1324; --rs-surface: #111c33; --rs-fg: #e7ecf6; --rs-muted: #9aa8c2; --rs-line: #24324f; --rs-field-line: #5d6f94;
+    --rs-hover: rgb(147 197 253 / 10%); --rs-accent: #93c5fd; --rs-button: #5eead4; --rs-button-hover: #99f6e4; --rs-on-button: #0b1324;
+    --rs-focus: #5eead4; --rs-tag-bg: #1a2a4a; --rs-tag-fg: #b9c8e6; --rs-code-bg: #070d1a; --rs-code-fg: #e7ecf6; --rs-quote: #5eead4;
+    --dh-mint: #5eead4; --dh-dot: #22304d; --dh-key-edge: transparent; --dh-form-shadow: 0 0 0 4px rgb(94 234 212 / 14%), 0 18px 40px rgb(0 0 0 / 35%);
+  }
 }
 
 /* Dot grid behind every page, like an engineer's notebook; solid surfaces sit on top of it. */
@@ -60,7 +72,7 @@ html, body { margin: 0; background: var(--rs-bg); }
 
 /* Buttons: square-cornered keys rather than pills. */
 .rs-button, .rs-plain, .rs-copy, .rs-back, .rs-chip { border-radius: 8px; }
-.rs-button { font-family: var(--rs-mono); font-weight: 600; }
+.rs-button { font-family: var(--rs-mono); font-weight: 600; box-shadow: inset 0 0 0 1px var(--dh-key-edge); }
 .rs-plain { font-family: var(--rs-mono); }
 .rs-plain:hover, .rs-back:hover, .rs-copy:hover { background: var(--rs-hover); }
 
@@ -78,115 +90,12 @@ html, body { margin: 0; background: var(--rs-bg); }
 .rs-empty, .rs-pager a { border-radius: 10px; }
 
 /*
- * Signature: the Playground form is a command palette. A prompt line, then the fields and Send as one panel.
- * It is looks only: no keyboard shortcut is added.
+ * Signature: the Playground form is a command palette. A prompt line (the method and path of the chosen API),
+ * then the fields and Send as one panel. It is looks only: no keyboard shortcut is added.
  */
-.dh-form { position: relative; max-width: 820px; padding: 56px 16px 16px; border: 1px solid var(--rs-field-line); border-radius: 14px; background: var(--rs-code-bg); box-shadow: 0 0 0 4px color-mix(in srgb, var(--dh-mint) 14%, transparent), 0 18px 40px rgb(0 0 0 / 35%); }
+.dh-form { position: relative; max-width: 820px; padding: 56px 16px 16px; border: 1px solid var(--rs-field-line); border-radius: 14px; background: var(--rs-code-bg); box-shadow: var(--dh-form-shadow); }
 .dh-palette-bar { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 16px; border-bottom: 1px solid var(--rs-line); color: var(--rs-muted); font-family: var(--rs-mono); font-size: 14px; }
 .dh-palette-bar > span:first-child::before { content: "> "; color: var(--dh-mint); }
 .dh-field { font-family: var(--rs-mono); font-weight: 500; color: var(--rs-muted); }
 .dh-field select { border-radius: 8px; background: var(--rs-surface); font-family: var(--rs-mono); }
 @media (forced-colors: active) { .dh-form, .rs-list[data-layout="cards"] .rs-entry { border: 1px solid CanvasText; } }
-
-/*
- * Round 2 (2026-12-11): a patch bay. The reviewer read round 1 as a generic dark developer theme (navy dot grid,
- * >_ logo), so DevHub now looks like an equipment rack: graphite page between two rack rails, the top bar and the
- * footer are brushed-aluminium 1U panels with screw holes, the brand mark is a patch socket, the current page has a
- * lit status LED, every catalog service is a rack module with its own patch-cable colour and jack, and section
- * titles are engraved label plates. Archivo for headings; IBM Plex Sans and Mono stay for text and code.
- * Contrast (WCAG formula): --rs-fg on --rs-bg 14.9, on --rs-surface 13.4; --rs-muted on --rs-bg 7.8, on --rs-surface 7.0;
- * --rs-accent on --rs-bg 9.9; button #15171b on amber #ffb547 10.2; panel text #14171c on the panel 9.5-11.4, panel muted
- * #3c434d 6.0; label plates #d7dbe1 on #2a2f37 9.7; --rs-field-line 3.6 on --rs-bg. Rails, screws, LEDs, jacks and
- * cable colours are decoration (the current page is also bold and underlined).
- */
-/* Light scheme (the default): the same rack in daylight. Contrast: --rs-fg on --rs-bg 15.4, on --rs-surface 17.9;
-   --rs-muted on --rs-bg 6.6, on --rs-surface 7.6; --rs-accent on --rs-bg 6.0; --dh-mint (amber as text, focus ring, key edge)
-   #7a4d00 on --rs-bg 6.3, on --rs-surface 7.3; --rs-field-line on --rs-bg 4.1; button text #15171b on amber 10.2. */
-:root {
-  --rs-bg: #eceef1; --rs-surface: #ffffff; --rs-fg: #15171b; --rs-muted: #4d545e; --rs-line: #c9ced6; --rs-field-line: #6b7380;
-  --rs-hover: rgb(20 23 28 / 6%); --rs-accent: #0b57b0; --rs-button: #ffb547; --rs-button-hover: #ffc978; --rs-on-button: #15171b;
-  --rs-focus: #7a4d00; --rs-tag-bg: #dfe3e8; --rs-tag-fg: #2a2f37; --rs-code-bg: #f7f8fa; --rs-code-fg: #15171b; --rs-quote: #7a4d00;
-  --dh-mint: #7a4d00; --dh-dot: transparent; --dh-key-edge: #7a4d00; --dh-plate-edge: #8b929b;
-  --dh-module-top: #f1f3f6; --dh-module-hover: #f6f7f9;
-  --dh-form-shadow: 0 0 0 4px rgb(122 77 0 / 12%), 0 12px 28px rgb(20 23 28 / 12%);
-  --dh-panel: linear-gradient(180deg, #d9dde3 0%, #c3c9d0 55%, #b7bdc5 100%);
-  --dh-panel-fg: #14171c; --dh-panel-muted: #3c434d; --dh-screw: radial-gradient(circle, #6d737c 0 3px, #9aa0a8 3.5px 5px, transparent 5.5px);
-  --dh-led: #3ddc84;
-  --dh-display: var(--font-archivo, "Archivo"), var(--font-sans-thai, "Noto Sans Thai"), system-ui, sans-serif;
-}
-/* Dark scheme: the graphite rack. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --rs-bg: #15171b; --rs-surface: #1e2127; --rs-fg: #e8eaee; --rs-muted: #a4abb6; --rs-line: #30353e; --rs-field-line: #69717d;
-    --rs-hover: rgb(255 181 71 / 10%); --rs-accent: #8ec5ff; --rs-button: #ffb547; --rs-button-hover: #ffc978; --rs-on-button: #15171b;
-    --rs-focus: #ffb547; --rs-tag-bg: #2a2f37; --rs-tag-fg: #d7dbe1; --rs-code-bg: #0e1013; --rs-code-fg: #e8eaee; --rs-quote: #ffb547;
-    --dh-mint: #ffb547; --dh-key-edge: transparent; --dh-plate-edge: #4a515c;
-    --dh-module-top: #23272e; --dh-module-hover: #252a31;
-    --dh-form-shadow: 0 0 0 4px rgb(255 181 71 / 14%), 0 18px 40px rgb(0 0 0 / 35%);
-  }
-}
-.rs { position: relative; background-color: var(--rs-bg); background-image: none; }
-/* Rack rails down both sides on wide screens: a dark strip with a column of mounting holes. */
-@media (min-width: 1280px) {
-  .rs::before, .rs::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 0; width: 34px; background: radial-gradient(circle at 50% 50%, #0b0c0e 0 4px, transparent 4.5px) 0 0 / 34px 30px, linear-gradient(90deg, #2b2f36, #3a3f47 50%, #2b2f36); pointer-events: none; }
-  .rs::before { left: 0; }
-  .rs::after { right: 0; }
-}
-
-/* Top bar: a brushed-aluminium 1U panel with a screw at each end. */
-.rs-top { margin: 10px clamp(8px, 3vw, 52px) 0; padding: 0 clamp(36px, 4vw, 48px); border: 1px solid #8b929b; border-radius: 4px; background: var(--dh-screw) 12px 50% / 14px 14px no-repeat, var(--dh-screw) calc(100% - 12px) 50% / 14px 14px no-repeat, var(--dh-panel); box-shadow: inset 0 1px 0 rgb(255 255 255 / 60%), 0 2px 0 #0b0c0e; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.rs-top :focus-visible { outline-color: #14171c; }
-.rs-brand { align-items: center; gap: 10px; padding-top: 0; color: var(--dh-panel-fg); font-family: var(--dh-display); font-size: 19px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
-/* The brand mark: a patch socket (a dark jack in a metal ring) in place of the old >_ prompt. */
-.rs-brand::before { content: ""; flex: none; width: 24px; height: 24px; margin: 0; border-radius: 50%; background: radial-gradient(circle, #0b0c0e 0 5px, #4a5058 5.5px 7px, #e6e9ed 7.5px 9px, #5b616a 9.5px 12px); }
-.rs-brand small { color: var(--dh-panel-muted); font-family: var(--rs-mono); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-.rs-nav a { color: var(--dh-panel-fg); font-family: var(--rs-mono); font-size: 14px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; border-radius: 3px; }
-.rs-nav a:hover { background: rgb(20 23 28 / 9%); }
-.rs-nav a[aria-current="page"] { gap: 8px; color: var(--dh-panel-fg); font-weight: 700; box-shadow: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-/* The lit LED beside the current page. */
-.rs-nav a[aria-current="page"]::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--dh-led); box-shadow: 0 0 0 2px #14171c, 0 0 8px var(--dh-led); }
-
-/* Headings: Archivo; section titles are engraved label plates. */
-.rs-head h1, .rs-article-head h1, .rs-prose :where(h1, h2, h3) { font-family: var(--dh-display); }
-.rs-head h1, .rs-article-head h1 { font-weight: 800; letter-spacing: -.01em; }
-.rs-eyebrow { color: var(--dh-mint); }
-.rs-section-head h2 { display: inline-block; padding: 6px 14px; border: 1px solid var(--dh-plate-edge); border-radius: 3px; background: var(--rs-tag-bg); color: var(--rs-tag-fg); font-size: 14px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%); }
-.rs-section-head h2::before { content: none; }
-
-.rs-button, .rs-plain, .rs-copy, .rs-back, .rs-chip { border-radius: 4px; }
-.rs-button { letter-spacing: .04em; text-transform: uppercase; box-shadow: inset 0 0 0 1px var(--dh-key-edge), inset 0 -3px 0 rgb(0 0 0 / 20%); }
-
-/* Catalog: rack modules. Each card has its own patch-cable colour along the top and a jack in the corner. */
-.rs-list[data-layout="cards"] > li:nth-child(5n+1) { --dh-cable: #ffb547; }
-.rs-list[data-layout="cards"] > li:nth-child(5n+2) { --dh-cable: #4cc9f0; }
-.rs-list[data-layout="cards"] > li:nth-child(5n+3) { --dh-cable: #f472b6; }
-.rs-list[data-layout="cards"] > li:nth-child(5n+4) { --dh-cable: #a3e635; }
-.rs-list[data-layout="cards"] > li:nth-child(5n+5) { --dh-cable: #f87171; }
-.rs-list[data-layout="cards"] .rs-entry { padding-top: 26px; border: 1px solid var(--rs-line); border-top: 6px solid var(--dh-cable, var(--rs-button)); border-radius: 4px; background: linear-gradient(180deg, var(--dh-module-top), var(--rs-surface) 60px); }
-.rs-list[data-layout="cards"] .rs-entry:hover { border-color: var(--rs-field-line); border-top-color: var(--dh-cable, var(--rs-button)); background: var(--dh-module-hover); }
-.rs-list[data-layout="cards"] .rs-entry::before { content: ""; position: absolute; top: 14px; right: 14px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #0b0c0e 0 4px, var(--dh-cable, var(--rs-button)) 4.5px 7px, #3a3f47 7.5px 11px); pointer-events: none; }
-.rs-list[data-layout="cards"] .rs-entry h3 { padding-right: 32px; font-family: var(--dh-display); }
-.dh-entry-cta { color: var(--dh-mint); }
-
-.dh-form { border-radius: 6px; box-shadow: var(--dh-form-shadow); }
-
-/* Footer: a second 1U panel closing the rack. */
-.rs-foot { margin-bottom: 16px; padding: 6px clamp(36px, 4vw, 48px) 12px; border: 1px solid #8b929b; border-radius: 4px; background: var(--dh-screw) 12px 22px / 14px 14px no-repeat, var(--dh-screw) calc(100% - 12px) 22px / 14px 14px no-repeat, var(--dh-panel); width: min(1120px, calc(100% - 2 * clamp(8px, 3vw, 52px))); }
-.rs-foot a { color: var(--dh-panel-fg); font-family: var(--rs-mono); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
-.rs-foot a:hover { color: var(--dh-panel-fg); }
-.rs-foot a:focus-visible { outline-color: #14171c; }
-.rs-foot p { color: var(--dh-panel-muted); }
-
-@media (max-width: 640px) {
-  .rs-top { margin: 8px 8px 0; padding: 0 32px 4px; }
-  .rs-nav { margin-left: -8px; }
-  .rs-foot { padding-inline: 32px; }
-}
-@media (forced-colors: active) {
-  .rs-top, .rs-foot { border-color: CanvasText; }
-  .rs-nav a[aria-current="page"]::before, .rs-brand::before, .rs-list[data-layout="cards"] .rs-entry::before { forced-color-adjust: none; background: CanvasText; }
-  .rs::before, .rs::after { display: none; }
-}
-/* Archivo has a shorter content box than Plex Sans: 2px of inline padding keeps a one-line card title link over the
-   24px target minimum (the whole card is still the click area through the link overlay). */
-.rs-entry-link { padding-block: 2px; }

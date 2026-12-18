@@ -109,4 +109,13 @@ describe("playground races", () => {
     await act(async () => { resolve(new Response("{}", { status: 200 })); });
     expect(status()).toContain("Nothing sent yet");
   });
+
+  it("shows the path of the chosen API in the prompt line, trailing slash included", () => {
+    mount(vi.fn() as unknown as typeof fetch);
+    const bar = () => host.querySelector(".dh-palette-bar")?.textContent;
+    choose(host.querySelectorAll("select")[0], "techblog");
+    expect(bar()).toBe("POST /api/mcp");
+    choose(host.querySelectorAll("select")[0], "artblog");
+    expect(bar()).toBe("POST /api/mcp/");
+  });
 });

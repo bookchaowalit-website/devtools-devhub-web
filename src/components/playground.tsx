@@ -19,6 +19,8 @@ export function Playground({ catalog, send = fetch }: { catalog: ApiEntry[]; sen
   const api = catalog.find((entry) => entry.id === apiId) ?? catalog[0];
   const method = METHODS.find((entry) => entry.name === methodName) ?? METHODS[0];
   const body = requestBody(method);
+  // The prompt line shows the path the request really goes to (the Art Blog route ends in a slash).
+  const path = api ? new URL(api.url).pathname : "";
   // Each send, and each change of API or method, takes a new number; only the latest request may set the result.
   const requestSeq = useRef(0);
   const reset = () => { requestSeq.current += 1; setResult({ state: "idle" }); };
@@ -58,7 +60,7 @@ export function Playground({ catalog, send = fetch }: { catalog: ApiEntry[]; sen
       {api ? (
         <>
           <form className="dh-form" onSubmit={(event) => { event.preventDefault(); void run(); }}>
-            <p className="dh-palette-bar" aria-hidden="true"><span>POST /api/mcp</span></p>
+            <p className="dh-palette-bar" aria-hidden="true"><span>POST {path}</span></p>
             <label className="dh-field">
               <span>API</span>
               <select value={api.id} onChange={(event) => { setApiId(event.target.value); reset(); }}>

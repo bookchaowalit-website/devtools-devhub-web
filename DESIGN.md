@@ -1,43 +1,36 @@
 # DevHub design
 
-## Identity (round 2, 2026-12-11): a patch bay
+## Identity (2026-12-11): a developer portal at night
 
-**In one line:** an equipment rack: graphite page between rack rails, brushed-aluminium 1U panels for the top bar and
-footer, a patch-socket brand mark, a lit LED on the current page, and every API a rack module with its own cable colour.
+**In one line:** dark navy with a dot grid, IBM Plex type, mint keys and a command-palette Playground.
 
-Round 1 (navy dot grid, `>_` mark, mint keys) scored 4.5: a dark developer theme seen everywhere. The command-palette
-Playground look stays; everything around it changed.
-
-- **Fonts:** Archivo 600/800 for headings, card titles and the brand; IBM Plex Sans for text and IBM Plex Mono for nav,
-  labels, buttons and code (next/font/google in `src/app/layout.tsx`); the self-hosted Noto Sans Thai stays as the
-  Thai fallback. Archivo's shorter line box gets 2px of block padding on card title links (24px target minimum).
+- **Fonts:** IBM Plex Sans (text, 400–700) and IBM Plex Mono (brand, nav, eyebrows, section heads, tags, buttons, code),
+  from next/font/google in `src/app/layout.tsx`; the self-hosted Noto Sans Thai stays as the Thai fallback.
 - **Light and dark**, following the visitor's colour scheme as before. Tokens in `src/app/globals.css` override the
-  Reader shell; `src/app/reader-shell.css` stays byte-identical. The table is the dark scheme; the light scheme is the
-  same rack in daylight: page #eceef1, surface #ffffff, text #15171b (15.4 on page), muted #4d545e (6.6), links #0b57b0
-  (6.0), control edges #6b7380 (4.1), and amber as text, focus ring and key edge darkened to #7a4d00 (6.3); the amber
-  keys and the aluminium panels are the same in both.
+  Reader shell; `src/app/reader-shell.css` stays byte-identical. The table is the dark scheme (the navy night portal).
+  The light scheme is the same portal on pale paper: page #f4f6fb, surface #ffffff, code #eaeef7, text #0b1324 (17.1 on
+  page), muted #4a5873 (6.6), links #1d4ed8 (6.2), control edges #6b7a99 (4.0), tags #2b3a5c on #e0e7f4 (9.1), dot grid
+  #d3dbea; mint as text, focus ring and key edge is darkened to teal #0f766e (5.1 on page, 4.7 on code); the mint keys
+  with navy text (12.5) are the same in both.
 
 | Role | Value | Contrast |
 |---|---|---|
-| page `--rs-bg` | #15171b | — |
-| surface `--rs-surface` (cards, fields) | #1e2127 | — |
-| text `--rs-fg` | #e8eaee | 14.9 on page, 13.4 on surface |
-| muted `--rs-muted` | #a4abb6 | 7.8 on page, 7.0 on surface |
-| links `--rs-accent` | #8ec5ff | 9.9 on page |
-| amber keys `--rs-button` | #ffb547 | #15171b text on it 10.2; as text 10.2 on page |
-| aluminium panels (top bar, footer) | gradient #d9dde3 → #b7bdc5 | text #14171c 9.5–11.4, muted #3c434d 6.0 |
-| section label plates | #d7dbe1 on #2a2f37 | 9.7 |
-| control edges `--rs-field-line` | #69717d | 3.6 on page (UI needs 3:1) |
-| focus ring | #ffb547 on the page, #14171c on the panels | 10.2 / 9.5+ |
+| page `--rs-bg` | #0b1324 | — |
+| surface `--rs-surface` (cards, fields) | #111c33 | — |
+| code panels `--rs-code-bg` | #070d1a | — |
+| text `--rs-fg` | #e7ecf6 | 15.7 on page, 14.3 on surface, 16.4 on code |
+| muted `--rs-muted` | #9aa8c2 | 7.7 on page, 7.1 on surface, 8.1 on code |
+| links `--rs-accent` | #93c5fd | 10.3 on page, 9.4 on surface |
+| mint keys `--rs-button`, `--dh-mint` | #5eead4 | navy text on it 12.5; as text 12.5 on page, 11.5 on surface |
+| tag text on tag | #b9c8e6 on #1a2a4a | 8.5 |
+| control edges `--rs-field-line` | #5d6f94 | 3.7 on page, 3.4 on surface (UI needs 3:1) |
+| focus ring | #5eead4, 3px | 12.5 on page |
+| dot grid | #22304d | 1.4 (decorative) |
 
-Rails, screws, the LED, jacks and the five cable colours (amber, sky, pink, lime, coral) are decoration; the current
-page is also bold and underlined, so the LED is never the only cue.
-
-- **Signature:** the rack. The top bar and footer are 1U panels with a screw at each end; rack rails with mounting
-  holes run down both sides from 1280px; each catalog card is a module with a coloured cable along its top and a
-  matching jack in the corner; section titles are engraved label plates. The Playground form is still a command
-  palette (`> POST /api/mcp` prompt line; looks only, no keyboard shortcut).
-- Kept: routes, text, catalog data, behaviour (the top bar still stops being sticky on phones); 44px targets, 3px focus rings, reduced motion and forced colors.
+- **Signature:** the Playground form is a command palette: one panel with a `> POST /api/mcp` prompt line
+  (the real path of the chosen API). It is looks only: no keyboard shortcut is added. Elsewhere: a `>_` brand mark,
+  `#` section heads in mono, catalog cards as service panels with a mint top edge, 8px-cornered keys instead of pills.
+- Kept: routes, text, catalog data, behaviour (the top bar still stops being sticky on phones); 44px targets, 3px focus rings, reduced motion and forced colors from the shell.
 
 ## Earlier notes
 
