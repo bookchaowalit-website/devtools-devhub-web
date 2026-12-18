@@ -6,13 +6,16 @@
 footer, a patch-socket brand mark, a lit LED on the current page, and every API a rack module with its own cable colour.
 
 Round 1 (navy dot grid, `>_` mark, mint keys) scored 4.5: a dark developer theme seen everywhere. The command-palette
-Playground stays (it works and is tested); everything around it changed.
+Playground look stays; everything around it changed.
 
 - **Fonts:** Archivo 600/800 for headings, card titles and the brand; IBM Plex Sans for text and IBM Plex Mono for nav,
   labels, buttons and code (next/font/google in `src/app/layout.tsx`); the self-hosted Noto Sans Thai stays as the
   Thai fallback. Archivo's shorter line box gets 2px of block padding on card title links (24px target minimum).
-- **One theme on purpose** (`color-scheme: dark`). Tokens in `src/app/globals.css` override the Reader shell;
-  `src/app/reader-shell.css` stays byte-identical.
+- **Light and dark**, following the visitor's colour scheme as before. Tokens in `src/app/globals.css` override the
+  Reader shell; `src/app/reader-shell.css` stays byte-identical. The table is the dark scheme; the light scheme is the
+  same rack in daylight: page #eceef1, surface #ffffff, text #15171b (15.4 on page), muted #4d545e (6.6), links #0b57b0
+  (6.0), control edges #6b7380 (4.1), and amber as text, focus ring and key edge darkened to #7a4d00 (6.3); the amber
+  keys and the aluminium panels are the same in both.
 
 | Role | Value | Contrast |
 |---|---|---|
@@ -33,8 +36,8 @@ page is also bold and underlined, so the LED is never the only cue.
 - **Signature:** the rack. The top bar and footer are 1U panels with a screw at each end; rack rails with mounting
   holes run down both sides from 1280px; each catalog card is a module with a coloured cable along its top and a
   matching jack in the corner; section titles are engraved label plates. The Playground form is still a command
-  palette (`> POST /api/mcp` prompt line, `⌘K` / `Ctrl K` really focuses the API field).
-- Kept: routes, text, catalog data, behaviour; 44px targets, 3px focus rings, reduced motion and forced colors.
+  palette (`> POST /api/mcp` prompt line; looks only, no keyboard shortcut).
+- Kept: routes, text, catalog data, behaviour (the top bar still stops being sticky on phones); 44px targets, 3px focus rings, reduced motion and forced colors.
 
 ## Earlier notes
 

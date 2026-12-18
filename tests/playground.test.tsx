@@ -109,19 +109,4 @@ describe("playground races", () => {
     await act(async () => { resolve(new Response("{}", { status: 200 })); });
     expect(status()).toContain("Nothing sent yet");
   });
-
-  it("jumps to the API field on Cmd+K or Ctrl+K, the command-palette shortcut the form shows", () => {
-    mount(vi.fn() as unknown as typeof fetch);
-    const api = host.querySelectorAll("select")[0];
-    expect(api.getAttribute("aria-keyshortcuts")).toBe("Meta+K Control+K");
-    expect(host.querySelector(".dh-palette-bar")?.textContent).toContain("⌘K");
-    act(() => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true })); });
-    expect(document.activeElement).toBe(api);
-    (document.activeElement as HTMLElement).blur();
-    act(() => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "K", metaKey: true, cancelable: true })); });
-    expect(document.activeElement).toBe(api);
-    (document.activeElement as HTMLElement).blur();
-    act(() => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "k" })); });
-    expect(document.activeElement).not.toBe(api);
-  });
 });
