@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Playground } from "@/components/playground";
+import { explainFailure, explainResponse, Playground } from "@/components/playground";
 import { API_CATALOG } from "@/lib/api-catalog";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -10,7 +10,8 @@ import { API_CATALOG } from "@/lib/api-catalog";
 let root: Root;
 let host: HTMLDivElement;
 const status = () => host.querySelector(".dh-status")?.textContent;
-const submit = async () => { await act(async () => { host.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); }); };
+const problem = () => host.querySelector(".dh-problem")?.textContent;
+const submit =async () => { await act(async () => { host.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); }); };
 function choose(select: HTMLSelectElement, value: string) {
   act(() => {
     Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, value);
@@ -60,6 +61,47 @@ describe("playground", () => {
     expect(status()).toContain("CORS");
   });
 
+  it("explains a TypeError from fetch as a likely CORS or network block, names the host and points at cURL", async () => {
+    mount((async () => { throw new TypeError("Failed to fetch"); }) as unknown as typeof fetch);
+    choose(host.querySelectorAll("select")[0], "techblog");
+    await submit();
+    expect(status()).toContain("could not reach techblog.bookchaowalit.com");
+    expect(status()).toContain("does not allow requests from this site (CORS)");
+    expect(status()).toContain("cURL ignores CORS");
+    expect(problem()).toBeUndefined();
+  });
+
+  it("does not blame CORS for a failure that is not a TypeError", async () => {
+    mount((async () => { throw new DOMException("The operation was aborted.", "AbortError"); }) as unknown as typeof fetch);
+    await submit();
+    expect(status()).toContain("The request failed: The operation was aborted.");
+    expect(status()).toContain("not the usual network or CORS failure");
+  });
+
+  it("explains an HTTP error as an answer from the server, not a CORS problem", async () => {
+    mount((async () => new Response("Bad gateway", { status: 502 })) as unknown as typeof fetch);
+    await submit();
+    expect(status()).toBe("HTTP 502");
+    expect(problem()).toContain("HTTP error 502");
+    expect(problem()).toContain("not a CORS or network problem");
+    expect(problem()).toContain("fault on its side");
+  });
+
+  it("explains a JSON-RPC error that came back with HTTP 200", async () => {
+    mount((async () => new Response('{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found"}}', { status: 200 })) as unknown as typeof fetch);
+    await submit();
+    expect(status()).toBe("HTTP 200");
+    expect(problem()).toContain("JSON-RPC error -32601: Method not found");
+    expect(problem()).toContain("does not have this method");
+    expect(host.querySelector('[aria-label="Response body"]')?.textContent).toContain('"code": -32601');
+  });
+
+  it("shows no problem text for a successful answer", async () => {
+    mount((async () => new Response('{"jsonrpc":"2.0","id":1,"result":{}}', { status: 200 })) as unknown as typeof fetch);
+    await submit();
+    expect(problem()).toBeUndefined();
+  });
+
   it("copies the response and says so", async () => {
     const writeText = vi.fn(async () => undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
@@ -81,6 +123,29 @@ describe("playground", () => {
   it("shows an empty state when there is nothing to call", () => {
     mount(vi.fn() as unknown as typeof fetch, []);
     expect(host.textContent).toContain("No APIs to call");
+  });
+});
+
+describe("playground error explanations", () => {
+  it("gives each HTTP error class its own guidance", () => {
+    expect(explainResponse(401, "")).toContain("credentials");
+    expect(explainResponse(404, "Not found")).toContain("Nothing answers at this URL");
+    expect(explainResponse(405, "")).toContain("does not take POST");
+    expect(explainResponse(429, "")).toContain("rate limiting");
+    expect(explainResponse(400, "{}")).toContain("did not accept the request");
+    expect(explainResponse(204, "")).toBeNull();
+  });
+
+  it("prefers the JSON-RPC error in the body over the HTTP status, and copes with odd error objects", () => {
+    expect(explainResponse(400, '{"error":{"code":-32700,"message":"Parse error"}}')).toContain("JSON-RPC error -32700: Parse error");
+    expect(explainResponse(200, '{"error":{"code":-32001,"message":"Rate limited"}}')).toContain("defined by the service");
+    expect(explainResponse(200, '{"error":{}}')).toContain("JSON-RPC error. The request reached the service");
+    expect(explainResponse(200, "null")).toBeNull();
+    expect(explainResponse(200, '{"error":"text"}')).toBeNull();
+  });
+
+  it("explains a thrown value that is not an Error", () => {
+    expect(explainFailure("boom", "https://example.com/api/mcp")).toContain("The request failed: Unknown error.");
   });
 });
 

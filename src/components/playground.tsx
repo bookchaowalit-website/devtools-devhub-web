@@ -8,7 +8,50 @@ import { METHODS, requestBody, type ApiEntry } from "@/lib/api-catalog";
 
 export { METHODS, requestBody };
 
-type Result = { state: "idle" } | { state: "loading" } | { state: "done"; status: number; body: string } | { state: "failed"; message: string };
+type Result = { state: "idle" } | { state: "loading" } | { state: "done"; status: number; body: string; problem: string | null } | { state: "failed"; message: string };
+
+/**
+ * Says why no answer came back. fetch rejects with a TypeError when the browser could not reach the
+ * service or was not allowed to read its answer (CORS); the browser does not say which of the two.
+ */
+export function explainFailure(error: unknown, url: string): string {
+  const message = error instanceof Error ? error.message : "Unknown error";
+  if (error instanceof TypeError) {
+    return `The request failed: ${message}. The browser could not reach ${new URL(url).host}, or was not allowed to read its answer. Most likely the service does not allow requests from this site (CORS); it may also be down, or you may be offline. Run the cURL command below: cURL ignores CORS, so if it gets an answer there, CORS is the cause.`;
+  }
+  return `The request failed: ${message}. This is not the usual network or CORS failure. Send the request again; if it keeps failing, run the cURL command below to see the raw answer.`;
+}
+
+const JSON_RPC_HINTS: Record<number, string> = {
+  [-32700]: "The service could not parse the request body as JSON.",
+  [-32600]: "The service did not accept the body as a JSON-RPC 2.0 request.",
+  [-32601]: "The service does not have this method. Try another method, or check the API's page for what it supports.",
+  [-32602]: "The method exists, but the service did not accept its params.",
+  [-32603]: "The service failed while handling the request. That is a fault on its side; try again later.",
+};
+
+function httpHint(status: number): string {
+  if (status === 401 || status === 403) return "The service wants credentials that the Playground does not send.";
+  if (status === 404) return "Nothing answers at this URL. The endpoint may have moved, or the catalog entry is out of date.";
+  if (status === 405) return "The URL exists but does not take POST requests.";
+  if (status === 429) return "The service is rate limiting requests. Wait a moment, then send again.";
+  if (status >= 500) return "The service or its host failed. That is a fault on its side; try again later.";
+  return "The service did not accept the request.";
+}
+
+/** Says what went wrong in an answer that did come back: a JSON-RPC error in the body, or an HTTP error status. Null when it is fine. */
+export function explainResponse(status: number, text: string): string | null {
+  let rpcError: unknown;
+  try { rpcError = (JSON.parse(text) as { error?: unknown } | null)?.error; } catch { /* not JSON: judge by the HTTP status */ }
+  if (rpcError && typeof rpcError === "object") {
+    const { code, message } = rpcError as { code?: unknown; message?: unknown };
+    const label = [typeof code === "number" ? String(code) : "", typeof message === "string" ? message : ""].filter(Boolean).join(": ");
+    const hint = typeof code === "number" && JSON_RPC_HINTS[code] ? JSON_RPC_HINTS[code] : "This code is defined by the service; its message says what it means.";
+    return `JSON-RPC error${label ? ` ${label}` : ""}. The request reached the service and it answered with an error. ${hint}`;
+  }
+  if (status < 200 || status >= 300) return `HTTP error ${status}. The request reached the server, so this is not a CORS or network problem. ${httpHint(status)}`;
+  return null;
+}
 
 /** Sends a real JSON-RPC request from the browser to the chosen API and shows the raw answer. */
 export function Playground({ catalog, send = fetch }: { catalog: ApiEntry[]; send?: typeof fetch }) {
@@ -37,10 +80,10 @@ export function Playground({ catalog, send = fetch }: { catalog: ApiEntry[]; sen
       if (!current()) return;
       let pretty = text;
       try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch { /* not JSON: show it as sent */ }
-      setResult({ state: "done", status: res.status, body: pretty });
+      setResult({ state: "done", status: res.status, body: pretty, problem: explainResponse(res.status, text) });
     } catch (error) {
       if (!current()) return;
-      setResult({ state: "failed", message: error instanceof Error ? error.message : "Unknown error" });
+      setResult({ state: "failed", message: explainFailure(error, api.url) });
     }
   };
 
@@ -88,11 +131,14 @@ export function Playground({ catalog, send = fetch }: { catalog: ApiEntry[]; sen
 
           <section aria-labelledby="response-title">
             <div className="rs-section-head"><h2 id="response-title">Response</h2></div>
-            <div role="status" className="dh-status">
-              {result.state === "idle" ? "Nothing sent yet. Press Send request to call the API." : null}
-              {result.state === "loading" ? "Waiting for the API…" : null}
-              {result.state === "done" ? `HTTP ${result.status}` : null}
-              {result.state === "failed" ? `The request failed: ${result.message}. The service may be down, or it may not allow requests from this site (CORS).` : null}
+            <div role="status">
+              <p className="dh-status">
+                {result.state === "idle" ? "Nothing sent yet. Press Send request to call the API." : null}
+                {result.state === "loading" ? "Waiting for the API…" : null}
+                {result.state === "done" ? `HTTP ${result.status}` : null}
+                {result.state === "failed" ? result.message : null}
+              </p>
+              {result.state === "done" && result.problem ? <p className="dh-status dh-problem">{result.problem}</p> : null}
             </div>
             {result.state === "done" ? (
               <Prose>
