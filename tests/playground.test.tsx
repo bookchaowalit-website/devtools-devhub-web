@@ -141,9 +141,34 @@ describe("playground error explanations", () => {
   it("prefers the JSON-RPC error in the body over the HTTP status, and copes with odd error objects", () => {
     expect(explainResponse(400, '{"error":{"code":-32700,"message":"Parse error"}}')).toContain("JSON-RPC error -32700: Parse error");
     expect(explainResponse(200, '{"error":{"code":-32001,"message":"Rate limited"}}')).toContain("defined by the service");
-    expect(explainResponse(200, '{"error":{}}')).toContain("JSON-RPC error. The request reached the service");
+    expect(explainResponse(200, '{"error":{"code":-32000}}')).toContain("JSON-RPC error -32000. The request reached the service");
+    expect(explainResponse(200, '{"error":{}}')).toBeNull();
     expect(explainResponse(200, "null")).toBeNull();
     expect(explainResponse(200, '{"error":"text"}')).toBeNull();
+  });
+
+  it("judges an error object that is not JSON-RPC by the HTTP status", () => {
+    expect(explainResponse(401, '{"error":{"message":"Unauthorized"}}')).toContain("HTTP error 401");
+    expect(explainResponse(429, '{"error":{"code":"rate_limited","message":"Slow down"}}')).toContain("rate limiting");
+  });
+
+  it("does not blame CORS when the answer arrived but its body could not be read", async () => {
+    const broken = { status: 200, text: async () => { throw new TypeError("network error"); } };
+    mount((async () => broken) as unknown as typeof fetch);
+    await submit();
+    expect(status()).toContain("The request failed: network error.");
+    expect(status()).toContain("answered with HTTP 200");
+    expect(status()).toContain("not a CORS problem");
+  });
+
+  it("drops a body-read failure of a request that is no longer the latest", async () => {
+    let fail!: (e: unknown) => void;
+    const broken = { status: 200, text: () => new Promise<string>((_, reject) => { fail = reject; }) };
+    mount((async () => broken) as unknown as typeof fetch);
+    await submit();
+    choose(host.querySelectorAll("select")[0], "techblog");
+    await act(async () => { fail("cut"); });
+    expect(status()).toContain("Nothing sent yet");
   });
 
   it("explains a thrown value that is not an Error", () => {

@@ -44,11 +44,13 @@ function httpHint(status: number): string {
 export function explainResponse(status: number, text: string): string | null {
   let rpcError: unknown;
   try { rpcError = (JSON.parse(text) as { error?: unknown } | null)?.error; } catch { /* not JSON: judge by the HTTP status */ }
-  if (rpcError && typeof rpcError === "object") {
-    const { code, message } = rpcError as { code?: unknown; message?: unknown };
-    const label = [typeof code === "number" ? String(code) : "", typeof message === "string" ? message : ""].filter(Boolean).join(": ");
-    const hint = typeof code === "number" && JSON_RPC_HINTS[code] ? JSON_RPC_HINTS[code] : "This code is defined by the service; its message says what it means.";
-    return `JSON-RPC error${label ? ` ${label}` : ""}. The request reached the service and it answered with an error. ${hint}`;
+  // A JSON-RPC error object has an integer code; other APIs also answer {"error": {...}}, and those are judged by the HTTP status.
+  const code = rpcError && typeof rpcError === "object" ? (rpcError as { code?: unknown }).code : undefined;
+  if (typeof code === "number" && Number.isInteger(code)) {
+    const { message } = rpcError as { message?: unknown };
+    const label = typeof message === "string" && message ? `${code}: ${message}` : String(code);
+    const hint = JSON_RPC_HINTS[code] ?? "This code is defined by the service; its message says what it means.";
+    return `JSON-RPC error ${label}. The request reached the service and it answered with an error. ${hint}`;
   }
   if (status < 200 || status >= 300) return `HTTP error ${status}. The request reached the server, so this is not a CORS or network problem. ${httpHint(status)}`;
   return null;
@@ -75,17 +77,27 @@ export function Playground({ catalog, send = fetch }: { catalog: ApiEntry[]; sen
     const current = () => seq === requestSeq.current;
     setResult({ state: "loading" });
     setCopied("");
+    let res: Response;
     try {
-      const res = await send(api.url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const text = await res.text();
-      if (!current()) return;
-      let pretty = text;
-      try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch { /* not JSON: show it as sent */ }
-      setResult({ state: "done", status: res.status, body: pretty, problem: explainResponse(res.status, text) });
+      res = await send(api.url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     } catch (error) {
       if (!current()) return;
       setResult({ state: "failed", message: explainFailure(error, api.url) });
+      return;
     }
+    let text: string;
+    try {
+      text = await res.text();
+    } catch (error) {
+      // The answer had started to arrive, so the browser was allowed to read it: not CORS.
+      if (!current()) return;
+      setResult({ state: "failed", message: `The request failed: ${error instanceof Error ? error.message : "Unknown error"}. The service answered with HTTP ${res.status}, but the answer could not be read to the end, so this is not a CORS problem; the connection was most likely cut. Send the request again.` });
+      return;
+    }
+    if (!current()) return;
+    let pretty = text;
+    try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch { /* not JSON: show it as sent */ }
+    setResult({ state: "done", status: res.status, body: pretty, problem: explainResponse(res.status, text) });
   };
 
   const copy = async () => {
