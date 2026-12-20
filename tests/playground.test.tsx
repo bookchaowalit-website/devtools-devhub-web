@@ -139,9 +139,9 @@ describe("playground error explanations", () => {
   });
 
   it("prefers the JSON-RPC error in the body over the HTTP status, and copes with odd error objects", () => {
-    expect(explainResponse(400, '{"error":{"code":-32700,"message":"Parse error"}}')).toContain("JSON-RPC error -32700: Parse error");
-    expect(explainResponse(200, '{"error":{"code":-32001,"message":"Rate limited"}}')).toContain("defined by the service");
-    expect(explainResponse(200, '{"error":{"code":-32000}}')).toContain("JSON-RPC error -32000. The request reached the service");
+    expect(explainResponse(400, '{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}')).toContain("JSON-RPC error -32700: Parse error");
+    expect(explainResponse(200, '{"jsonrpc":"2.0","id":1,"error":{"code":-32001,"message":"Rate limited"}}')).toContain("defined by the service");
+    expect(explainResponse(200, '{"jsonrpc":"2.0","id":1,"error":{"code":-32000}}')).toContain("JSON-RPC error -32000. The request reached the service");
     expect(explainResponse(200, '{"error":{}}')).toBeNull();
     expect(explainResponse(200, "null")).toBeNull();
     expect(explainResponse(200, '{"error":"text"}')).toBeNull();
@@ -150,6 +150,12 @@ describe("playground error explanations", () => {
   it("judges an error object that is not JSON-RPC by the HTTP status", () => {
     expect(explainResponse(401, '{"error":{"message":"Unauthorized"}}')).toContain("HTTP error 401");
     expect(explainResponse(429, '{"error":{"code":"rate_limited","message":"Slow down"}}')).toContain("rate limiting");
+    // An integer code alone does not make it JSON-RPC: without the 2.0 envelope the HTTP status decides.
+    const limited = explainResponse(429, '{"error":{"code":429,"message":"Too many requests"}}');
+    expect(limited).toContain("HTTP error 429");
+    expect(limited).toContain("rate limiting");
+    expect(limited).not.toContain("JSON-RPC");
+    expect(explainResponse(200, '{"error":{"code":429,"message":"Too many requests"}}')).toBeNull();
   });
 
   it("does not blame CORS when the answer arrived but its body could not be read", async () => {

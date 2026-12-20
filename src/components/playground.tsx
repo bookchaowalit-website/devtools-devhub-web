@@ -43,8 +43,11 @@ function httpHint(status: number): string {
 /** Says what went wrong in an answer that did come back: a JSON-RPC error in the body, or an HTTP error status. Null when it is fine. */
 export function explainResponse(status: number, text: string): string | null {
   let rpcError: unknown;
-  try { rpcError = (JSON.parse(text) as { error?: unknown } | null)?.error; } catch { /* not JSON: judge by the HTTP status */ }
-  // A JSON-RPC error object has an integer code; other APIs also answer {"error": {...}}, and those are judged by the HTTP status.
+  try {
+    const parsed = JSON.parse(text) as { jsonrpc?: unknown; error?: unknown } | null;
+    // Only a JSON-RPC 2.0 envelope carries a JSON-RPC error; other APIs also answer {"error": {"code": 429}}, and those are judged by the HTTP status.
+    if (parsed && typeof parsed === "object" && parsed.jsonrpc === "2.0") rpcError = parsed.error;
+  } catch { /* not JSON: judge by the HTTP status */ }
   const code = rpcError && typeof rpcError === "object" ? (rpcError as { code?: unknown }).code : undefined;
   if (typeof code === "number" && Number.isInteger(code)) {
     const { message } = rpcError as { message?: unknown };
