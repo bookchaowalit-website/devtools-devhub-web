@@ -17,7 +17,7 @@ type Result = { state: "idle" } | { state: "loading" } | { state: "done"; status
 export function explainFailure(error: unknown, url: string): string {
   const message = error instanceof Error ? error.message : "Unknown error";
   if (error instanceof TypeError) {
-    return `The request failed: ${message}. The browser could not reach ${new URL(url).host}, or was not allowed to read its answer. Most likely the service does not allow requests from this site (CORS); it may also be down, or you may be offline. Run the cURL command below: cURL ignores CORS, so if it gets an answer there, CORS is the cause.`;
+    return `The request failed: ${message}. The browser could not reach ${new URL(url).host}, or was not allowed to read its answer. Most likely the service does not allow requests from this site (CORS); it may also be down, or you may be offline. Run the cURL command below: cURL ignores CORS, so if it gets an answer there, the service is up and the block is in the browser: CORS is the likely cause, though a browser extension or network filter can block the request too.`;
   }
   return `The request failed: ${message}. This is not the usual network or CORS failure. Send the request again; if it keeps failing, run the cURL command below to see the raw answer.`;
 }
@@ -31,7 +31,8 @@ const JSON_RPC_HINTS: Record<number, string> = {
 };
 
 function httpHint(status: number): string {
-  if (status === 401 || status === 403) return "The service wants credentials that the Playground does not send.";
+  if (status === 401) return "The service wants credentials that the Playground does not send.";
+  if (status === 403) return "The service refused this request. It may need credentials or permissions that the Playground does not send, or it may block this caller.";
   if (status === 404) return "Nothing answers at this URL. The endpoint may have moved, or the catalog entry is out of date.";
   if (status === 405) return "The URL exists but does not take POST requests.";
   if (status === 429) return "The service is rate limiting requests. Wait a moment, then send again.";

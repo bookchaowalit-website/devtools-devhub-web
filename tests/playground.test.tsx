@@ -68,6 +68,7 @@ describe("playground", () => {
     expect(status()).toContain("could not reach techblog.bookchaowalit.com");
     expect(status()).toContain("does not allow requests from this site (CORS)");
     expect(status()).toContain("cURL ignores CORS");
+    expect(status()).toContain("CORS is the likely cause, though a browser extension or network filter can block the request too");
     expect(problem()).toBeUndefined();
   });
 
@@ -128,7 +129,8 @@ describe("playground", () => {
 
 describe("playground error explanations", () => {
   it("gives each HTTP error class its own guidance", () => {
-    expect(explainResponse(401, "")).toContain("credentials");
+    expect(explainResponse(401, "")).toContain("wants credentials");
+    expect(explainResponse(403, "")).toContain("refused this request");
     expect(explainResponse(404, "Not found")).toContain("Nothing answers at this URL");
     expect(explainResponse(405, "")).toContain("does not take POST");
     expect(explainResponse(429, "")).toContain("rate limiting");
