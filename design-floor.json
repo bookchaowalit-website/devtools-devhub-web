@@ -8,7 +8,6 @@
     "/apis/techblog",
     "/apis/artblog",
     "/apis/techspace",
-    "/apis/mcp",
     "/docs",
     "/playground",
     { "path": "/no-such-page/", "status": 404 }
