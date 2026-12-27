@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Cross-origin smoke test of the live MCP endpoints in src/lib/api-catalog.ts, as the Playground calls them:
- * the preflight and a real tools/list POST must both answer 2xx and let this origin read the response.
+ * the preflight must allow a JSON POST from this origin, and a real tools/list POST must answer 2xx, readable, with tools.
  * Read-only. Usage: node scripts/mcp-cors-smoke.mjs
  */
 import { readFileSync } from "node:fs";
@@ -18,6 +18,19 @@ if (urls.length !== EXPECTED) {
 }
 
 const readable = (response) => ["*", ORIGIN].includes(response.headers.get("access-control-allow-origin"));
+
+function allowsJson(response) {
+  const headers = (response.headers.get("access-control-allow-headers") ?? "").toLowerCase().split(/\s*,\s*/);
+  return headers.includes("content-type") || headers.includes("*");
+}
+
+/** The JSON-RPC answer, sent as JSON or as one server-sent event. */
+function toolCount(text) {
+  const data = text.match(/^data:\s*(.+)$/m)?.[1] ?? text;
+  const answer = JSON.parse(data);
+  const tools = answer.result?.tools ?? answer.tools;
+  return !answer.error && Array.isArray(tools) ? tools.length : 0;
+}
 
 async function check(url) {
   const call = (init) => fetch(url, { ...init, redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -39,10 +52,10 @@ async function check(url) {
       },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
     });
-    await post.arrayBuffer();
-    const ok = preflight.ok && readable(preflight) && post.ok && readable(post);
+    const tools = post.ok ? toolCount(await post.text()) : 0;
+    const ok = preflight.ok && readable(preflight) && allowsJson(preflight) && post.ok && readable(post) && tools > 0;
     const allow = post.headers.get("access-control-allow-origin") ?? "none";
-    return { ok, line: `OPTIONS ${preflight.status}, POST ${post.status}, allow-origin ${allow}` };
+    return { ok, line: `OPTIONS ${preflight.status}, POST ${post.status}, allow-origin ${allow}, ${tools} tools` };
   } catch (error) {
     return { ok: false, line: String(error?.cause?.code ?? error?.name ?? error) };
   }
