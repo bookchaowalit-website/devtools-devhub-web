@@ -30,7 +30,7 @@ const CATALOG_ENTRIES: Omit<ApiEntry, "endpoints">[] = [
       {"name": "get_contact_info", "description": "Get contact information", "method": "tools/call"},
     ],
     category: "Portfolio",
-    url: "https://bookchaowalit-portfolio-frontend.vercel.app/api/mcp",
+    url: "https://bookchaowalit.com/api/mcp",
     features: ["Projects data", "Skills taxonomy", "Blog posts", "GitHub integration"],
     icon: "code",
   },
@@ -86,22 +86,6 @@ const CATALOG_ENTRIES: Omit<ApiEntry, "endpoints">[] = [
     features: ["Stack information", "Platform details", "Tool descriptions", "Best practices"],
     icon: "database",
   },
-  {
-    id: "mcp",
-    name: "MCP List Hub",
-    description: "Central aggregator for all MCP servers",
-    longDescription:
-      "The central hub that aggregates all MCP servers, providing discovery, documentation, and proxy functionality for the entire ecosystem.",
-    tools: [
-      {"name": "servers/list", "description": "List registered MCP servers", "method": "servers/list"},
-      {"name": "tools/list", "description": "Discover namespaced tools from registered servers", "method": "tools/list"},
-      {"name": "<server-id>_<tool-name>", "description": "Call a discovered tool through the hub", "method": "tools/call"},
-    ],
-    category: "Infrastructure",
-    url: "https://mcplist.bookchaowalit.com/api/mcp",
-    features: ["Server discovery", "Tool aggregation", "Proxy functionality", "Documentation"],
-    icon: "globe",
-  },
 ];
 
 export const API_CATALOG: ApiEntry[] = CATALOG_ENTRIES.map(entry => ({ ...entry, endpoints: entry.tools.length }));
@@ -137,7 +121,7 @@ export function requestBody(method: (typeof METHODS)[number]) {
 }
 
 // The service the examples call: its endpoint answered tools/list with 200 and CORS "*" in the probe
-// (docs/diagrams/12-api-integration.md); the Portfolio API's vercel.app URL answers 404.
+// (docs/diagrams/12-api-integration.md). Check every endpoint again with scripts/mcp-cors-smoke.mjs.
 export const EXAMPLE_API_ID = "techblog";
 
 export function exampleApi(catalog: ApiEntry[]): ApiEntry | undefined {

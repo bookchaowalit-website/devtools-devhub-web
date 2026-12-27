@@ -43,8 +43,8 @@ describe("api page", () => {
   });
   it("prerenders every API and sets a canonical per page", async () => {
     expect(generateStaticParams()).toEqual(API_CATALOG.map(({ id }) => ({ id })));
-    const meta = await generateMetadata({ params: Promise.resolve({ id: "mcp" }) });
-    expect(meta.alternates?.canonical).toBe("/apis/mcp");
+    const meta = await generateMetadata({ params: Promise.resolve({ id: "techspace" }) });
+    expect(meta.alternates?.canonical).toBe("/apis/techspace");
     expect(await generateMetadata({ params: Promise.resolve({ id: "nope" }) })).toEqual({});
   });
   it("calls notFound for an unknown id", async () => {

@@ -29,7 +29,7 @@ const notoSansThai = localFont({
 
 export const metadata: Metadata = {
   title: "DevHub — API Developer Portal by Chaowalit Greepoke",
-  description: "Explore, test, and integrate with 5 MCP APIs across the bookchaowalit portfolio — an interactive playground, endpoint docs, and code examples.",
+  description: "Explore, test, and integrate with 4 MCP APIs across the bookchaowalit portfolio — an interactive playground, endpoint docs, and code examples.",
   keywords: ['DevHub', 'MCP', 'API playground', 'Chaowalit Greepoke', 'developer portal'],
   authors: [{ name: 'Chaowalit Greepoke', url: 'https://bookchaowalit.com' }],
   creator: 'Chaowalit Greepoke',
@@ -43,13 +43,13 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://devhub.bookchaowalit.com',
     title: 'DevHub — API Developer Portal',
-    description: 'Explore, test, and integrate with 5 MCP APIs across the bookchaowalit portfolio.',
+    description: 'Explore, test, and integrate with 4 MCP APIs across the bookchaowalit portfolio.',
     siteName: 'DevHub',
   },
   twitter: {
     card: 'summary',
     title: 'DevHub — API Developer Portal',
-    description: 'Explore, test, and integrate with 5 MCP APIs across the bookchaowalit portfolio.',
+    description: 'Explore, test, and integrate with 4 MCP APIs across the bookchaowalit portfolio.',
     creator: '@bookchaowalit',
   },
   robots: {

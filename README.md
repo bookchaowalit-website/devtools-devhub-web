@@ -2,8 +2,8 @@
 
 An API developer portal for the bookchaowalit portfolio — a catalog and
 live browser-based playground for the [MCP](https://modelcontextprotocol.io)
-servers exposed by 5 sibling projects (Portfolio, Tech Blog, Art Blog,
-Tech Space, MCP List Hub).
+servers exposed by 4 sibling projects (Portfolio, Tech Blog, Art Blog,
+Tech Space).
 
 See [`PRODUCT.md`](./PRODUCT.md) for the interview case study — including
 the headline finding of this pass: the Playground's core feature (testing

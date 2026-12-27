@@ -11,7 +11,7 @@ import {
 describe("devhub api catalog", () => {
   it("includes the core showcase APIs", () => {
     const ids = catalogIds();
-    for (const id of ["portfolio", "techblog", "artblog", "techspace", "mcp"]) {
+    for (const id of ["portfolio", "techblog", "artblog", "techspace"]) {
       assert.ok(ids.includes(id), `missing ${id}`);
     }
   });
@@ -28,7 +28,6 @@ const EXPECTED_TOOLS: Record<string, string[]> = {
   techblog: ["get_tech_posts", "search_tech_content", "get_tech_post"],
   artblog: ["get_art_posts", "search_art_content", "get_art_post"],
   techspace: ["roll_dice", "list_stacks", "get_stack", "search_stacks", "site_summary", "page_summary", "render_stack_markdown"],
-  mcp: ["servers/list", "tools/list", "<server-id>_<tool-name>"],
 };
 
 describe("tool names per API", () => {
@@ -71,7 +70,8 @@ describe("documented tools", () => {
 
 it("uses the catalog method in examples for protocol methods and tool calls", () => {
   assert.deepEqual(exampleRequest(API_CATALOG.find(api => api.id === "portfolio")!), { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_projects", arguments: {} } });
-  assert.deepEqual(exampleRequest(API_CATALOG.find(api => api.id === "mcp")!), { jsonrpc: "2.0", id: 1, method: "servers/list" });
+  const listing = { ...API_CATALOG[0], tools: [{ name: "servers/list", description: "List servers", method: "servers/list" }] };
+  assert.deepEqual(exampleRequest(listing), { jsonrpc: "2.0", id: 1, method: "servers/list" });
 });
 
 it("provides schema-valid arguments for TechSpace's first roll_dice operation", () => {
