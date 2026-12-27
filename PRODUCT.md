@@ -86,6 +86,22 @@ scope. If picking this up again: `npm run build` each of the 4 sibling
 repos to confirm, then a real cross-origin smoke test from a deployed
 DevHub against all 5 live endpoints.
 
+**Live check, 2026-12-27.** `node scripts/mcp-cors-smoke.mjs` sends the
+preflight and a real `tools/list` POST with DevHub's `Origin` to every
+endpoint in the catalog, and passes only on 2xx plus a readable
+`Access-Control-Allow-Origin`. The first run found two of the five
+endpoints dead: Portfolio still pointed at a removed Vercel deployment
+(404), and MCP List Hub was archived on 2026-12-10 with its site paused
+(503). Portfolio now points at `bookchaowalit.com` and MCP List Hub is no
+longer listed, so the catalog has 4 APIs. Output after the fix:
+
+```text
+ok   https://bookchaowalit.com/api/mcp: OPTIONS 204, POST 200, allow-origin *
+ok   https://techblog.bookchaowalit.com/api/mcp: OPTIONS 204, POST 200, allow-origin *
+ok   https://artblog.bookchaowalit.com/api/mcp/: OPTIONS 204, POST 200, allow-origin *
+ok   https://techspace.bookchaowalit.com/api/mcp: OPTIONS 204, POST 200, allow-origin *
+```
+
 ## Other findings
 
 - **Endpoint names documented in DevHub don't match the real tool names.**
