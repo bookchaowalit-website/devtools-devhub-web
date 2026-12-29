@@ -14,7 +14,7 @@
   --color-border: #3b3a35;
   --color-focus: #d8a84e;
 
-  /* next/font exposes Geist (Latin) and Noto Sans Thai (Thai) as these variables. */
+  /* The root layout exposes Geist (Latin) and Noto Sans Thai (Thai) as these variables. */
   --font-sans: var(--font-geist-sans), var(--font-sans-thai), Arial, sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;

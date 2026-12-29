@@ -25,7 +25,7 @@ flowchart TD
     GH["GitHub repo and Actions"]
     PCW["platform-ci-workflows at 87dc5e1"]
     NPM["npm registry"]
-    GF["Google Fonts via next/font at build"]
+    GF["Fonts: own files in public/fonts"]
   end
   DH --> VER
   CF --> VER
