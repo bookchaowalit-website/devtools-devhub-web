@@ -1,20 +1,7 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { plexSans, plexMono, preloadFonts } from "./fonts";
 import localFont from "next/font/local";
 import "./globals.css";
-
-// IBM Plex Sans for text, IBM Plex Mono for labels and code: the developer-portal identity, see DESIGN.md.
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
 
 // Self-hosted Noto Sans Thai (OFL, see src/app/fonts/OFL.txt): no runtime font CDN.
 const notoSansThai = localFont({
@@ -66,6 +53,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  preloadFonts(plexSans, plexMono);
   // The font variables sit on <html>: the Reader shell tokens live on :root and read them from there.
   return (
     <html lang="en" className={`${plexSans.variable} ${plexMono.variable} ${notoSansThai.variable}`}>

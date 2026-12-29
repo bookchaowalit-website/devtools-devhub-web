@@ -62,7 +62,7 @@ curl -s -X POST -H 'Origin: https://devhub.bookchaowalit.com' -H 'content-type: 
 | `@vercel/analytics` | `layout.tsx` `<Analytics />` | page view (cookieless ตาม KPI-PLAN) |
 | `@vercel/speed-insights` | `layout.tsx` `<SpeedInsights />` | Web Vitals |
 | `@sentry/nextjs` ^11.8.0 | `instrumentation*.ts` | error events หลัง `scrubEvent` |
-| `next/font/google` Geist, Geist_Mono | `layout.tsx` | self-host ตอน build (ไม่มี request ไป Google ตอน runtime ตามพฤติกรรม next/font) |
+| `fonts.ts` Geist, Geist_Mono | `layout.tsx` | ไฟล์อยู่ใน `public/fonts` ไม่ต้องดึงจาก Google ตอน build |
 
 ## Open questions
 

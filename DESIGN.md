@@ -5,7 +5,7 @@
 **In one line:** dark navy with a dot grid, IBM Plex type, mint keys and a command-palette Playground.
 
 - **Fonts:** IBM Plex Sans (text, 400–700) and IBM Plex Mono (brand, nav, eyebrows, section heads, tags, buttons, code),
-  from next/font/google in `src/app/layout.tsx`; the self-hosted Noto Sans Thai stays as the Thai fallback.
+  from `src/app/fonts.ts`, files in `public/fonts`; the self-hosted Noto Sans Thai stays as the Thai fallback.
 - **Light and dark**, following the visitor's colour scheme as before. Tokens in `src/app/globals.css` override the
   Reader shell; `src/app/reader-shell.css` stays byte-identical. The table is the dark scheme (the navy night portal).
   The light scheme is the same portal on pale paper: page #f4f6fb, surface #ffffff, code #eaeef7, text #0b1324 (17.1 on
